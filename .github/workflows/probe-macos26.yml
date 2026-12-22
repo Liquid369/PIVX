@@ -1,0 +1,36 @@
+# Throwaway probe for PR #3000. Never merge.
+#
+# #3000 cannot be validated while GitHub reports "not acquired by Runner of type
+# hosted" on macOS arm64. The full matrix asks for four arm64 runners at once and
+# all four starve. This asks for one, to answer the two questions an ACK needs:
+# does the macos-26 label resolve to real hardware, and is Xcode 26.0.1 on the
+# image. The repo's own workflows are deleted on this branch so they do not
+# compete for the same scarce runner.
+
+name: probe macos-26
+
+on: [push]
+
+jobs:
+  probe:
+    runs-on: macos-26
+    steps:
+      - name: Runner identity and available Xcodes
+        run: |
+          sw_vers
+          uname -m
+          ls -d /Applications/Xcode*.app || echo "no Xcode bundles found"
+          xcodebuild -version || true
+
+      # continue-on-error: a missing 26.0.1 is a result, not a broken probe.
+      - name: Select Xcode 26.0.1
+        id: setxcode
+        continue-on-error: true
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '26.0.1'
+
+      - name: Xcode after selection
+        run: |
+          echo "setup-xcode outcome: ${{ steps.setxcode.outcome }}"
+          xcodebuild -version
