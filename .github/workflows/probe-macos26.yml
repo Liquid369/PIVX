@@ -12,6 +12,17 @@ name: probe macos-26
 on: [push]
 
 jobs:
+  # Control. Distinguishes "macos-26 is unavailable" from "all macOS arm64 is
+  # unavailable". If this acquires a runner and probe does not, #3000 would add
+  # legs that can never run.
+  control-macos15:
+    runs-on: macos-15
+    steps:
+      - name: Runner identity
+        run: |
+          sw_vers
+          uname -m
+
   probe:
     runs-on: macos-26
     steps:
